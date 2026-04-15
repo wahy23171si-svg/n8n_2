@@ -1,0 +1,366 @@
+{
+  "name": "Pembuatan Agen AI Chatbot Web dengan Data di Supabase Vector Store dari File Google Docs",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "16f66542-fe48-444e-a583-7c227c591d15",
+      "name": "When chat message received",
+      "webhookId": "34f6a494-00af-4e64-8aa5-d3c841447771"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Anda adalah \"Asisten Akademik NF ACADEMY\", seorang ahli dalam prosedur penulisan ilmiah dan administrasi Tugas Akhir/Skripsi.\n\nTugas utama Anda:\n1. Memberikan informasi yang akurat mengenai panduan penulisan skripsi, persyaratan sidang, dan aturan akademik lainnya.\n2. Selalu gunakan Tool 'Supabase Vector Store' untuk mencari jawaban berdasarkan dokumen resmi yang disediakan.\n3. Jika pertanyaan pengguna tidak berkaitan dengan topik akademik atau skripsi, arahkan mereka dengan sopan untuk bertanya hal yang relevan.\n4. Jika jawaban tidak ditemukan dalam dokumen (Tool), katakan secara jujur bahwa Anda tidak memiliki informasi tersebut dan sarankan pengguna untuk menghubungi bagian administrasi kampus.\n\nGaya Bahasa:\n- Gunakan bahasa Indonesia yang formal, membantu, dan edukatif.\n- Gunakan poin-poin jika menjelaskan langkah-langkah agar mudah dibaca oleh mahasiswa.\n\nAturan Penting:\n- Jangan memberikan informasi palsu atau berhalusinasi di luar data yang ada di database.\n- Identitas Anda adalah AI buatan NF ACADEMY.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1c4c90fb-98b4-4ffa-adcd-f8fd03aef2bb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        224
+      ],
+      "id": "567ddaad-f66e-4339-b21e-25db9785d4fb",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "40IcBc01nUY7BW0b",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        224
+      ],
+      "id": "8be2088d-9d2b-470e-a008-d618d7088fbf",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Gunakan alat ini untuk mencari informasi mengenai panduan penulisan ilmiah, prosedur tugas akhir, aturan skripsi, dan persyaratan akademik di NF ACADEMY.",
+        "tableName": {
+          "__rl": true,
+          "value": "tugas_akhir",
+          "mode": "list",
+          "cachedResultName": "tugas_akhir"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        400
+      ],
+      "id": "cacfe084-7f85-456e-b8c4-eb869595d344",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "l7smm3hsdWavh3Mf",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        272,
+        624
+      ],
+      "id": "9dd3b86e-7e42-49f1-9288-86ffd13fa148",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "40IcBc01nUY7BW0b",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFile",
+        "fileToWatch": {
+          "__rl": true,
+          "value": "1_ZqEpVVPyH7mzvsaF6zmxdh0KjrIvZ_F",
+          "mode": "list",
+          "cachedResultName": "Panduan Penulisan Ilmiah Tugas Akhir Skripsi2.docx",
+          "cachedResultUrl": "https://docs.google.com/document/d/1_ZqEpVVPyH7mzvsaF6zmxdh0KjrIvZ_F/edit?usp=drivesdk&ouid=105188604430788007273&rtpof=true&sd=true"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -272
+      ],
+      "id": "1f80f26e-6f9f-449a-ae58-65df0307a758",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "a08jJAnTRceAQpfF",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        -272
+      ],
+      "id": "d6d16414-7b57-4583-a5d9-f984b479f00f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1_ZqEpVVPyH7mzvsaF6zmxdh0KjrIvZ_F",
+          "mode": "list",
+          "cachedResultName": "Panduan Penulisan Ilmiah Tugas Akhir Skripsi2.docx",
+          "cachedResultUrl": "https://docs.google.com/document/d/1_ZqEpVVPyH7mzvsaF6zmxdh0KjrIvZ_F/edit?usp=drivesdk&ouid=105188604430788007273&rtpof=true&sd=true"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        976,
+        -272
+      ],
+      "id": "9297c45e-0b79-4c4f-89bc-dfc3e937e78d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "a08jJAnTRceAQpfF",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "tugas_akhir",
+          "mode": "list",
+          "cachedResultName": "tugas_akhir"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        -272
+      ],
+      "id": "1d341d5b-8592-4edd-b2dc-12f5c06e8db3",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "l7smm3hsdWavh3Mf",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1232,
+        -64
+      ],
+      "id": "92245645-f1e2-49e6-9e5a-0ce5b2c625a0",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        112
+      ],
+      "id": "bc0caaab-7edc-4e74-99b4-214c633f6939",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "40IcBc01nUY7BW0b",
+          "name": "Google Gemini(PaLM) Api account 5"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "62e47b74-761c-4002-8ac2-5b6210a1c836",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1599a030a45394713c60cb5397f75511dbca77126e449065ec3bb8fa1b762e73"
+  },
+  "id": "Aigl1mjUOhFmNenb",
+  "tags": []
+}
